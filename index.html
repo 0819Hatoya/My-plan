@@ -75,6 +75,39 @@ html[data-layout="wide"] #rp{display:block;grid-column:3;grid-row:1;min-height:0
 .wl{flex:none;display:flex;align-items:center;justify-content:center;width:44px;height:44px;color:var(--navy)}
 .tr.lk .bx{text-decoration:none;align-items:center;min-height:44px;cursor:pointer}.tr.lk .tm{padding-top:12px}
 .tr.lk .nm{font-size:15px;font-weight:700;color:var(--ink)}.tr.lk .bx{justify-content:flex-start}.tr.lk .mn{margin-left:auto}.tr.lk .wm{flex:none;display:flex;color:var(--navy)}
+/* 記録の書き出し（コピーできないとき） */
+#rpt{display:block;width:100%;margin-top:12px;padding:12px;box-sizing:border-box;border:1px solid var(--navy);border-radius:var(--radius-md);background:var(--surface);color:var(--ink);font:400 16px/24px var(--font-sans);resize:none;outline:none;touch-action:pan-y;-webkit-user-select:text;user-select:text}
+/* カレンダー（日程: 月・週）。印は紺1色: 本番・テストは塗り、講習は下の線、筋トレはダンベル、今日は太枠 */
+.cal{display:flex;flex-direction:column;gap:8px}
+.cal-t{display:flex;align-items:baseline;gap:8px;min-height:32px}
+.cal-t .dt{line-height:32px}
+.cal-wk,.cal-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal-wk span{font-size:12px;line-height:16px;text-align:center;color:var(--ink-muted)}
+.cd{position:relative;min-width:0;border:1px solid var(--navy);border-radius:var(--radius-md);background:var(--surface);color:var(--ink);overflow:hidden;cursor:pointer;-webkit-user-select:none;user-select:none}
+.cd.x{border-color:transparent;color:var(--ink-muted);cursor:default}
+.cd.e{visibility:hidden}
+.cd .n{position:absolute;left:6px;top:4px;font-family:var(--font-mono);font-size:17px;line-height:20px;font-weight:500;letter-spacing:-.03em}
+.cd .k{position:absolute;right:3px;top:3px;display:flex;color:var(--navy)}
+.cd.l::after{content:"";position:absolute;left:6px;right:6px;bottom:5px;height:3px;border-radius:2px;background:var(--navy)}
+.cd.ex{background:var(--navy);border-color:var(--navy);color:var(--on-navy)}
+.cd.ex .k{color:var(--on-navy)}.cd.ex.l::after{background:var(--on-navy)}
+.cd.now{box-shadow:inset 0 0 0 2px var(--navy)}
+.cd.now.ex{box-shadow:inset 0 0 0 2px var(--navy),inset 0 0 0 4px var(--on-navy)}
+.cal-lg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;line-height:16px;color:var(--ink-muted)}
+.cal-lg span{display:inline-flex;align-items:center;gap:5px}
+.cal-lg i{flex:none;display:inline-block;width:14px;height:14px;box-sizing:border-box;border-radius:4px}
+.cal-lg i.ex{background:var(--navy)}.cal-lg i.l{height:3px;border-radius:2px;background:var(--navy)}.cal-lg i.now{border:3px solid var(--navy)}.cal-lg svg{color:var(--navy)}
+.cal-r{display:flex;flex-direction:column;gap:6px}
+.cw{display:flex;align-items:center;gap:12px;padding:0 12px 0 0}
+.cw .n{flex:none;position:relative;left:auto;top:auto;width:76px;padding-left:12px;display:flex;align-items:baseline;gap:4px;font-size:34px;line-height:36px}
+.cw .n small{font-family:var(--font-sans);font-size:14px;font-weight:700;letter-spacing:0}
+.cw .i{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;font-size:13px;line-height:18px}
+.cw .i b{font-size:15px;line-height:20px;font-weight:700;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.cw .i span{color:var(--ink-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cw.ex .i span{color:var(--on-navy)}
+.cw .k{position:static;flex:none}
+.cw .p{flex:none;font-family:var(--font-mono);font-size:14px;line-height:20px}
+.cw.l::after{left:12px;right:auto;width:52px;bottom:7px}
 </style>
 </head>
 <body>
@@ -271,6 +304,18 @@ function w1(ds){
   if(ds==="2026-12-19")tasks.push(["jp","戦後の進み具合 確認（足りなければ12/20の共テ英語を短く）",5,"通史 確認"]);
   return {tasks,tt};
 }
+/* ---------- 12/21〜12/27（颯人と決めた週のタスク）。12/28以降の並びを変えないため、gen2の回し（ky・ak）は元のまま進める ---------- */
+const FIX2=[["anki","前の夜の暗記 直し＋再テスト",30,"暗記 直し"],["kyo","シャドーイング R・L",60,"シャドーイング"],["eng","移動: 英単語（行き）",20,"英単語 行き"],["kokugo","現代文 漢字テスト",20,"漢字テスト"],["kokugo","現代文 キーワード読解",15,"キーワード"],["kokugo","古文単語 1周",25,"古文単語"],["eng","移動: 英単語（帰り）",10,"英単語 帰り"]];
+const PE=["prep","講習 英語 予習",40,"英語 予習"],PJ=["prep","講習 日本史 予習",40,"日本史 予習"],PK=["prep","講習 古文 予習",40,"古文 予習"];
+const W2={
+ "2026-12-21":[PE,PJ,["jp","日本史 戦後 通史",120,"日本史 通史"],["kyo","共テ英語 きめる！7単元",70,"きめる 7単元"],["jp","総合力テスト: 第1段階の残り（落とした問題だけ）",30,"総合力 第1段階"]],
+ "2026-12-22":[PE,PJ,["jp","日本史 戦後 通史（完了）",120,"通史 完了"],["kyo","共テ英語 きめる！8単元（終わらなければ12/23へ）",70,"きめる 8単元"],["jp","総合力テスト: 第1段階の残り",30,"総合力 第1段階"]],
+ "2026-12-23":[PE,PJ,["kyo","共テ国語（漢文以外） 1回分",70,"共テ 国語"],["kyo","共テ国語（漢文以外） 復習",40,"国語 復習"],["kyo","共テ日本史 大問2つ",30,"共テ 日本史"],["jp","総合力テスト: 天皇",60,"総合力 天皇"]],
+ "2026-12-24":[PE,PJ,["kyo","共テ日本史 1回分",60,"共テ 日本史"],["kyo","共テ日本史 復習",40,"日本史 復習"],["kyo","共テ英語リーディング 大問2つ",40,"共テ 英語R"],["jp","総合力テスト: 天皇",60,"総合力 天皇"]],
+ "2026-12-25":[["akahon","立教 赤本 1年度分（時間計測）",150,"立教 赤本"],["akahon","立教 赤本 復習",60,"赤本 復習"],["kyo","共テ英語リーディング 1回分",80,"共テ 英語R"],["kyo","共テ英語リーディング 復習",40,"英語R 復習"],["kokugo","現代文 1題",45,"現代文"],["kokugo","古文 1題",45,"古文"],["jp","総合力テスト: 文化史の人名",60,"総合力 人名"],["misc","遅れの回収（未完了を拾う）",60,"遅れの回収"]],
+ "2026-12-26":[PK,["kyo","共テ英語リスニング 1回分",30,"共テ 英語L"],["kyo","共テ英語リスニング 復習",40,"英語L 復習"],["kyo","共テ日本史 大問2つ",40,"共テ 日本史"],["kyo","共テ英語リーディング 大問2つ",40,"共テ 英語R"],["jp","日本史 戦後 戻し",40,"日本史 戻し"],["jp","総合力テスト: 文化史の人名",60,"総合力 人名"]],
+ "2026-12-27":[PK,["akahon","明治学院 赤本 1年度分（時間計測）",150,"明学 赤本"],["akahon","明治学院 赤本 復習",60,"赤本 復習"],["jp","総合力テスト: 都市名",60,"総合力 都市名"]]
+};
 function gen2(){
   const out=[];let ak=0,ky=0;
   for(let ds="2026-12-14";ds<="2027-02-13";ds=add(ds,1)){
@@ -291,6 +336,7 @@ function gen2(){
         t.push(T("jp","日本史 ノート読み返し",60),T("akahon","赤本 復習",60),T("eng","英単語 システム英単語",30),T("kokugo","古文単語",10));
         if(lec<180&&ds!=="2027-01-08"&&ds!=="2027-01-14"){const u=AKA2[ak++%AKA2.length];t.push(T("akahon",`${u} 赤本 1年度分（時間計測）`,150));}}
       if(ds==="2027-01-14")t.unshift(T("kyo","共テ ミスノート 総見直し",90));
+      if(W2[ds])t.splice(0,t.length,...FIX2.map(x=>x.slice()),...W2[ds].map(x=>x.slice()));
     }else if(ds==="2027-01-16"){day.event="共通テスト 1日目";t.push(T("kyo","朝: ミスノート 確認",20),T("exam","共通テスト 1日目",0),T("misc","2日目 準備",15));}
     else if(ds==="2027-01-17"){day.event="共通テスト 2日目";t.push(T("kyo","朝: ミスノート 確認",20),T("exam","共通テスト 2日目",0));}
     else if(ds<="2027-01-31"){const u=SIM2[diff("2027-01-18",ds)%SIM2.length];
@@ -452,8 +498,12 @@ function renderSched(){
   const ph=PHASES.find(p=>TODAY>=p.from&&TODAY<=p.to)||(TODAY<PHASES[0].from?PHASES[0]:PHASES[PHASES.length-1]);
   const span=diff(ph.from,ph.to)+1,el=Math.max(0,Math.min(span,diff(ph.from,TODAY)+1));
   hd.innerHTML=`<div class="r1"><div><h1 class="ttl">${esc(ph.name)}</h1><div class="cap">期間: ${md(ph.from)}–${md(ph.to)}</div></div></div>
-  <div class="br" id="pbar"></div>`;
+  <div class="br" id="pbar"></div><div id="vs"></div>`;
   const b=MY.bar($("#pbar"),{value:0});requestAnimationFrame(()=>b.set(el/span*100));
+  const vs=$("#vs");vs.addEventListener("pointerdown",e=>e.stopPropagation());
+  MY.strip(vs,{items:["タイル","月","週"],index:cm,onChange:i=>{if(i!==cm){cm=i;renderSched()}},onLock:i=>{if(i>=0&&i!==cm){cm=i;renderSched()}}});
+  if(cm===1)return renderMonth();
+  if(cm===2)return renderCalWeek();
   const gs=[];EVENTS.filter(e=>e.d>=TODAY).forEach(e=>{const g=e.g&&gs.find(x=>x.g===e.g);if(g)g.ds.push(e.d);else gs.push({g:e.g,t:e.t,ds:[e.d]})});
   const pk=gs.findIndex(x=>x.ds[0]+x.t===PINS.s);
   rpFn=k=>{const x=gs[k];if(!x)return "";const n=diff(TODAY,x.ds[0]);let h=rpTop("日程",n?n:"今日",n?"日後":"",esc(x.t),"");x.ds.forEach(d=>{h+=rpRow("日付: ",`${md(d)} ${wd(d)}　${diff(TODAY,d)?diff(TODAY,d)+"日後":"今日"}`)});h+=rpRow("期間: ",`${esc(ph.name)}　${md(ph.from)}–${md(ph.to)}`);return h};
@@ -462,6 +512,56 @@ function renderSched(){
     onPin:k=>setPin("s",k<0?null:gs[k].ds[0]+gs[k].t)});
 }
 
+/* ---------- カレンダー（日程の中で「タイル・月・週」を切り替え） ---------- */
+/* 0=タイル 1=月 2=週。保存しない（アプリを開いたときはタイル） */
+let cm=0;
+const CMON=["2026-11-01","2026-12-01","2027-01-01","2027-02-01"];
+const monday=s=>add(s,-((toDate(s).getUTCDay()+6)%7));
+const CWK=[];for(let w=monday("2026-11-01");w<="2027-02-28";w=add(w,7))CWK.push(w);
+let cmi=Math.max(0,CMON.findIndex(m=>TODAY.slice(0,7)===m.slice(0,7)));if(TODAY>"2027-02-28")cmi=CMON.length-1;
+let cwi=CWK.indexOf(monday(TODAY));if(cwi<0)cwi=TODAY<CWK[0]?0:CWK.length-1;
+const TESTN=new Set(["全統プレ共通テスト","英検準1級","東洋 基礎学力テスト型","共通テスト","日本史テスト","私大古文テスト","東海 国際","明治学院","駒澤","東洋","立教"]);
+function dayMarks(ds){
+  const ev=EVENTS.filter(e=>e.d===ds),k=kawai(ds);
+  return{ev:ev.map(e=>e.t),ex:ev.some(e=>TESTN.has(e.t)),lec:!!(k&&k[2]>0),k,kin:KIN(ds),D:DMAP[ds]};
+}
+/* 日にちのタップ: その日の今日画面（タスク）へ。横にスワイプした指が離れたときは押さない */
+function calTap(box){
+  let x0=0,y0=0;box.addEventListener("pointerdown",e=>{x0=e.clientX;y0=e.clientY});
+  box.addEventListener("click",e=>{const c=e.target.closest(".cd[data-d]");if(!c||Math.abs(e.clientX-x0)>10||Math.abs(e.clientY-y0)>10)return;
+    sel=c.dataset.d;tv=1;tb.go(0,true);});
+}
+function calCell(ds,cls,inner){
+  const m=dayMarks(ds),c=[cls];if(!m.D)c.push("x");if(m.ex)c.push("ex");if(m.lec)c.push("l");if(ds===TODAY)c.push("now");
+  return `<div class="cd ${c.join(" ")}"${m.D?` data-d="${ds}" role="button" tabindex="0" aria-label="${md(ds)} ${wd(ds)}${m.ev.length?" "+esc(m.ev.join("・")):""}"`:""}>${inner(m)}</div>`;
+}
+const LEGEND=`<div class="cal-lg"><span><i class="ex"></i>本番・テスト</span><span><i class="l"></i>講習</span><span>${MY.mark("dumbbell",14)}筋トレ</span><span><i class="now"></i>今日</span></div>`;
+function calBox(){bd.innerHTML="";const box=document.createElement("div");box.className="cal";box.style.height=tilesH()+"px";bd.appendChild(box);return box}
+function calPress(box){box.querySelectorAll(".cd[data-d]").forEach(c=>{MY.press(c);c.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();c.click()}})});calTap(box)}
+function calRp(from,to,title){
+  rpFn=()=>{const ev=EVENTS.filter(e=>e.d>=from&&e.d<=to);let h=rpTop("日程",ev.length,"件",title,"");ev.forEach(e=>{h+=rpRow(esc(e.t)+": ",`${md(e.d)} ${wd(e.d)}`,!TESTN.has(e.t))});if(!ev.length)h+=rpRow("","予定なし");return h};rpShow(-1);
+}
+function renderMonth(){
+  const m0=CMON[cmi],y=+m0.slice(0,4),mo=+m0.slice(5,7),last=add(CMON[cmi+1]||"2027-03-01",-1),st=monday(m0),rows=Math.ceil((diff(st,last)+1)/7);
+  const box=calBox(),H=parseFloat(box.style.height),ch=Math.max(40,Math.min(96,Math.floor((H-32-16-16-8*3-4*(rows-1))/rows)));
+  let g="";for(let i=0;i<rows*7;i++){const ds=add(st,i);
+    g+=ds.slice(0,7)!==m0.slice(0,7)?`<div class="cd e"></div>`:calCell(ds,"",m=>`<span class="n">${+ds.slice(8)}</span>${m.kin?`<span class="k">${MY.mark("dumbbell",14)}</span>`:""}`);}
+  box.innerHTML=`<div class="cal-t"><span class="dt">${mo}</span><span class="wdn">月</span><span class="cap">${y}</span></div>
+  <div class="cal-wk">${["月","火","水","木","金","土","日"].map(x=>`<span>${x}</span>`).join("")}</div>
+  <div class="cal-g" style="grid-auto-rows:${ch}px">${g}</div>${LEGEND}`;
+  calPress(box);calRp(m0,last,`${y}年${mo}月`);
+}
+function renderCalWeek(){
+  const w0=CWK[cwi],w1=add(w0,6),inW=TODAY>=w0&&TODAY<=w1,W=WEEKS.find(x=>w0>=x.from&&w0<=x.to);
+  const box=calBox(),H=parseFloat(box.style.height),rh=Math.max(56,Math.floor((H-32-8-6*6-24)/7));
+  let r="";for(let i=0;i<7;i++){const ds=add(w0,i);
+    r+=calCell(ds,"cw",m=>{const p=m.D?prog(m.D):null,sub=[m.lec?"講習: "+m.k[1].replace(/^講習 /,""):"",SCHOOL[ds]?"学校: "+SCHOOL[ds]:""].filter(Boolean).join(" ");
+      return `<span class="n">${+ds.slice(8)}<small>${wd(ds)}</small></span><span class="i">${m.ev.length?`<b>${esc(m.ev.join("・"))}</b>`:""}${sub?`<span>${esc(sub)}</span>`:""}${!m.ev.length&&!sub?`<span>${m.D?"":"タスクなし"}</span>`:""}</span>${m.kin?`<span class="k">${MY.mark("dumbbell",20)}</span>`:""}${p&&p.n?`<span class="p">${p.done}/${p.n}</span>`:""}`;});}
+  box.innerHTML=`<div class="cal-t"><span class="dt">${md(w0)}–${md(w1)}</span><span class="cap">${inW?"今週":(W?esc(W.name):"")}</span></div>
+  <div class="cal-r tt" style="flex:1;min-height:0;padding-bottom:0">${r}</div>${LEGEND}`;
+  box.querySelectorAll(".cw").forEach(c=>c.style.minHeight=rh+"px");
+  calPress(box);calRp(w0,w1,`${md(w0)}–${md(w1)}`);
+}
 function exportChecks(){
   const o={};state.forEach((v,k)=>{if(v.size)o[k]=[...v].sort((a,b)=>a-b)});
   const txt=JSON.stringify({app:"MY Exam Calendar",exported:TODAY,checks:o});
@@ -476,12 +576,39 @@ function importChecks(){
     lsSave();MY.notice(n+"日分を読み込みました");render()}
   catch(e){MY.notice("読み込めませんでした")}
 }
+/* 記録の書き出し: 最初の日から今日まで、1日1ブロックのテキスト（保存のしかたは変えない） */
+function reportText(){
+  const out=[];
+  for(let ds=DAYS[0].d;ds<=TODAY;ds=add(ds,1)){
+    const D=DMAP[ds],h=`${md(ds)} ${wd(ds)}`;
+    if(!D||!D.tasks.length){out.push(h+" 記録なし");continue;}
+    const s=state.get(ds)||new Set(),dn=D.tasks.filter((x,j)=>s.has(j)),un=D.tasks.filter((x,j)=>!s.has(j)),m=dn.reduce((a,x)=>a+x[2],0);
+    const L=[`${h} 完了 ${dn.length}/${D.tasks.length} 約${m}分`];
+    if(!dn.length)L.push("記録なし");else{L.push("完了");dn.forEach(x=>L.push("- "+x[1]));}
+    if(un.length){L.push("未完了");un.forEach(x=>L.push("- "+x[1]+(x[2]?" "+x[2]+"分":"")));}
+    out.push(L.join("\n"));
+  }
+  return out.join("\n\n")+"\n";
+}
+function showReport(txt){
+  let w=$("#rpt");if(!w){w=document.createElement("textarea");w.id="rpt";w.readOnly=true;w.setAttribute("aria-label","記録の書き出し");bd.appendChild(w);
+    const all=()=>{try{w.focus();w.setSelectionRange(0,w.value.length)}catch(e){w.select()}};w.addEventListener("focus",all);w.addEventListener("click",all);}
+  w.value=txt;const sb=$("#sb").offsetHeight||0;
+  w.style.height=Math.max(160,Math.floor(window.innerHeight-w.getBoundingClientRect().top-16-(WIDE()?0:56+16)-sb))+"px";
+}
+function exportReport(){
+  const txt=reportText(),ok=()=>MY.notice("記録をコピーしました"),ng=()=>{showReport(txt);MY.notice("テキストを表示しました")};
+  const fb=()=>{const t=document.createElement("textarea");t.value=txt;t.readOnly=true;t.style.cssText="position:fixed;top:0;left:0;opacity:0";document.body.appendChild(t);t.select();let r=false;try{r=document.execCommand("copy")}catch(e){}t.remove();r?ok():ng()};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(ok,fb);else fb();
+}
 function renderSet(){
   hd.innerHTML=`<div class="r1"><div><h1 class="ttl">設定</h1></div></div>`;
   bd.innerHTML="";const r=document.createElement("div");bd.appendChild(r);MY.modeRow(r);const r2=document.createElement("div");bd.appendChild(r2);MY.wideRow(r2);
   const r3=document.createElement("div");r3.className="my-set";r3.innerHTML='<span class="nm">記録<span class="st">この端末に保存</span></span><div style="display:flex;gap:8px"><div class="sub" id="ex">コピー</div><div class="sub" id="im">読み込み</div></div>';bd.appendChild(r3);
   const ex=r3.querySelector("#ex"),im=r3.querySelector("#im");
   MY.button(ex,exportChecks);MY.button(im,importChecks);ex.classList.add("sub");im.classList.add("sub");
+  const r4=document.createElement("div");r4.className="my-set";r4.innerHTML='<span class="nm">記録の書き出し<span class="st">日付ごとのテキスト</span></span><div class="sub" id="rx">書き出し</div>';bd.appendChild(r4);
+  const rx=r4.querySelector("#rx");MY.button(rx,exportReport);rx.classList.add("sub");
   rpFn=()=>rpTop("設定","","","MY Exam Calendar","")+rpRow("表示: ",{light:"ライト",dark:"ダーク",auto:"自動"}[MY.mode()]||"自動");rpShow(-1);
 }
 function render(){[renderToday,renderWeek,renderSched,renderSet][view]()}
@@ -490,8 +617,8 @@ const tb=MY.tabbar($("#tb"),{items:[{mark:"sun",label:"今日"},{mark:"week",lab
   onMove:(p,to)=>{if(to!=null&&to!==view)show(to)},onChange:i=>{if(i!==view)show(i);else if(i===0&&sel!==TODAY&&DMAP[TODAY]){sel=TODAY;render()}}});
 const DI=()=>DAYS.findIndex(x=>x.d===sel);
 MY.swipeNav($("#pg"),{
-  can:dir=>view===0?(DI()+dir>=0&&DI()+dir<DAYS.length):view===1?(wk+dir>=0&&wk+dir<WEEKS.length):false,
-  go:dir=>{if(view===0)sel=DAYS[DI()+dir].d;else wk+=dir;render()}});
+  can:dir=>view===0?(DI()+dir>=0&&DI()+dir<DAYS.length):view===1?(wk+dir>=0&&wk+dir<WEEKS.length):view===2?(cm===1?(cmi+dir>=0&&cmi+dir<CMON.length):cm===2?(cwi+dir>=0&&cwi+dir<CWK.length):false):false,
+  go:dir=>{if(view===0)sel=DAYS[DI()+dir].d;else if(view===1)wk+=dir;else if(cm===1)cmi+=dir;else cwi+=dir;render()}});
 MY.onLayout(m=>{const t=$("#tb"),v=m==="wide";t.classList.toggle("fixed",!v);t.classList.toggle("my-tb-v",v);tb.size();render()});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>render());
 MY.mode(MY.mode());
