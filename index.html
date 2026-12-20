@@ -454,7 +454,7 @@ function renderToday(){
 
 
 /* ---------- 時間割（今日の中で「タスク」と切り替え。勉強のコマはタスクと連動） ---------- */
-/* 0=時間割 1=タスク。アプリを開いたときは必ず時間割から（保存しない） */
+/* 0=時間割 1=タスク。アプリを開いたとき・日にちを変えたとき・ほかの画面から来たときは必ず時間割から（保存しない） */
 let tv=0;
 function nowMin(){const p=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Tokyo",hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date()).split(":").map(Number);return p[0]*60+p[1]}
 function renderTT(D){
@@ -491,7 +491,7 @@ function renderWeek(){
   tiles({keep:true,emptyText:"タスクなし",pinned:pk<0?null:pk,
     items:ds.map(x=>{const p=prog(x);return{name:`${md(x.d)} ${wd(x.d)}`,sub:x.event?x.event:(x.d===TODAY?"今日":(x.juku?"塾: "+(x.jks||x.juku):(x.school?"学校: "+x.school:""))),value:`${p.done}/${p.n}`,p:p.n?p.done/p.n:0}}),
     onPin:k=>setPin(key,k<0?null:ds[k].d),
-    onHero:(it,k)=>{sel=ds[k].d;setTimeout(()=>tb.go(0),300)}});
+    onHero:(it,k)=>{sel=ds[k].d;setTimeout(()=>tb.go(0,true),300)}});
 }
 
 function renderSched(){
@@ -525,11 +525,11 @@ function dayMarks(ds){
   const ev=EVENTS.filter(e=>e.d===ds),k=kawai(ds);
   return{ev:ev.map(e=>e.t),ex:ev.some(e=>TESTN.has(e.t)),lec:!!(k&&k[2]>0),k,kin:KIN(ds),D:DMAP[ds]};
 }
-/* 日にちのタップ: その日の今日画面（タスク）へ。横にスワイプした指が離れたときは押さない */
+/* 日にちのタップ: その日の今日画面へ（時間割があれば時間割から）。横にスワイプした指が離れたときは押さない */
 function calTap(box){
   let x0=0,y0=0;box.addEventListener("pointerdown",e=>{x0=e.clientX;y0=e.clientY});
   box.addEventListener("click",e=>{const c=e.target.closest(".cd[data-d]");if(!c||Math.abs(e.clientX-x0)>10||Math.abs(e.clientY-y0)>10)return;
-    sel=c.dataset.d;tv=1;tb.go(0,true);});
+    sel=c.dataset.d;tb.go(0,true);});
 }
 function calCell(ds,cls,inner){
   const m=dayMarks(ds),c=[cls];if(!m.D)c.push("x");if(m.ex)c.push("ex");if(m.lec)c.push("l");if(ds===TODAY)c.push("now");
@@ -612,13 +612,13 @@ function renderSet(){
   rpFn=()=>rpTop("設定","","","MY Exam Calendar","")+rpRow("表示: ",{light:"ライト",dark:"ダーク",auto:"自動"}[MY.mode()]||"自動");rpShow(-1);
 }
 function render(){[renderToday,renderWeek,renderSched,renderSet][view]()}
-function show(v){view=v;try{localStorage.setItem("sora-exam-view",v)}catch(e){}render()}
+function show(v){if(v===0&&view!==0)tv=0;view=v;try{localStorage.setItem("sora-exam-view",v)}catch(e){}render()}
 const tb=MY.tabbar($("#tb"),{items:[{mark:"sun",label:"今日"},{mark:"week",label:"週"},{mark:"flag",label:"日程"},{mark:"tune",label:"設定"}],index:view,
-  onMove:(p,to)=>{if(to!=null&&to!==view)show(to)},onChange:i=>{if(i!==view)show(i);else if(i===0&&sel!==TODAY&&DMAP[TODAY]){sel=TODAY;render()}}});
+  onMove:(p,to)=>{if(to!=null&&to!==view)show(to)},onChange:i=>{if(i!==view)show(i);else if(i===0&&sel!==TODAY&&DMAP[TODAY]){sel=TODAY;tv=0;render()}}});
 const DI=()=>DAYS.findIndex(x=>x.d===sel);
 MY.swipeNav($("#pg"),{
   can:dir=>view===0?(DI()+dir>=0&&DI()+dir<DAYS.length):view===1?(wk+dir>=0&&wk+dir<WEEKS.length):view===2?(cm===1?(cmi+dir>=0&&cmi+dir<CMON.length):cm===2?(cwi+dir>=0&&cwi+dir<CWK.length):false):false,
-  go:dir=>{if(view===0)sel=DAYS[DI()+dir].d;else if(view===1)wk+=dir;else if(cm===1)cmi+=dir;else cwi+=dir;render()}});
+  go:dir=>{if(view===0){sel=DAYS[DI()+dir].d;tv=0}else if(view===1)wk+=dir;else if(cm===1)cmi+=dir;else cwi+=dir;render()}});
 MY.onLayout(m=>{const t=$("#tb"),v=m==="wide";t.classList.toggle("fixed",!v);t.classList.toggle("my-tb-v",v);tb.size();render()});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>render());
 MY.mode(MY.mode());
