@@ -328,11 +328,13 @@ const TT2={
  "2026-12-27":[10,7,LG,LU,LK,8,9]
 };
 function w2tt(ds,tasks){
-  const tt=[],hm=m=>`${Math.floor(m/60)}:${String(m%60).padStart(2,"0")}`;let c=mins("8:20");
-  const S=k=>{tt.push({a:hm(c),b:hm(c+tasks[k][2]),k});c+=tasks[k][2]},G=(t,d,bold,lk)=>{tt.push({a:hm(c),b:hm(c+d),t,bold,lk});c+=d},AT=(h,t)=>{const m=mins(h);if(m>c)G(t||(m-c>20?"空き":"移動"),m-c)};
-  tt.push({a:"6:00",b:null,t:"起床"},{a:"6:00",b:"6:30",k:0},{a:"6:30",b:"7:30",k:1},{a:"7:30",b:"8:00",t:"支度"},{a:"8:00",b:"8:20",k:2});
+  const tt=[],hm=m=>`${Math.floor(m/60)}:${String(m%60).padStart(2,"0")}`;let c=mins("8:30");const school=TT2[ds].some(x=>x[0]==="G"&&String(x[1]).startsWith("学校"));
+  const S=k=>{tt.push({a:hm(c),b:hm(c+tasks[k][2]),k});c+=tasks[k][2]},G=(t,d,bold,lk)=>{tt.push({a:hm(c),b:hm(c+d),t,bold,lk});c+=d},AT=(h,t)=>{const m=mins(h);if(m>c)G(t||(m-c>20?"空き":"休憩"),m-c)};
+  tt.push({a:"6:00",b:null,t:"起床"},{a:"6:00",b:"6:30",k:0},{a:"6:30",b:"7:30",k:1},{a:"7:30",b:school?"7:50":"8:10",t:"支度"});
+  if(school)tt.push({a:"7:50",b:"8:10",t:"移動"});
+  tt.push({a:"8:10",b:"8:30",k:2});
   TT2[ds].forEach(x=>{if(typeof x==="number")S(x);else if(x[0]==="G")G(x[1],x[2],x[3]);else if(x[0]==="@")AT(x[1],x[2]);else{AT(x[1]);G(x[3],mins(x[2])-mins(x[1]),1)}});
-  S(6);G("帰宅",20);if(KIN(ds)){AT("20:00","休憩");G("筋トレ",30,0,1)}AT("20:30","休憩");G("夕飯",30);AT("21:00","休憩");S(3);S(4);S(5);G("お風呂",30);tt.push({a:hm(c),b:null,t:"就寝"});
+  AT("19:30");S(6);G("帰宅",10);if(KIN(ds)){AT("20:00","休憩");G("筋トレ",30,0,1)}AT("20:30","休憩");G("夕飯",30);AT("21:00","休憩");S(3);S(4);S(5);G("お風呂",30);tt.push({a:hm(c),b:null,t:"就寝"});
   return tt;
 }
 function gen2(){
